@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Wealth & Net Worth Comparator (Single-File)</title>
+  <style>
+    :root{
+      --bg:#0b0d12;
+      --card:#121826;
+      --card2:#0f1422;
+      --stroke:#24304a;
+      --stroke2:#2b3858;
+      --text:#e9eefc;
+      --muted:#a7b3d6;
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --accent:#60a5fa;
+      --accent2:#a78bfa;
+      --radius:16px;
+      --radius2:12px;
+      --shadow: 0 14px 45px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      padding:22px;
+      background: radial-gradient(1200px 700px at 15% 15%, rgba(96,165,250,.16), transparent 55%),
+                  radial-gradient(1000px 600px at 85% 25%, rgba(167,139,250,.14), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      line-height:1.35;
+    }
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{max-width:1100px; margin:0 auto;}
+    header{
+      display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .title{
+      display:flex; flex-direction:column; gap:4px;
+    }
+    h1{margin:0; font-size:22px; letter-spacing:.2px}
+    .subtitle{color:var(--muted); font-size:13px}
+    .pillbar{display:flex; gap:8px; flex-wrap:wrap}
+    .pill{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:12px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 45%),
+                  var(--card);
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .topnav{
+      display:flex; gap:8px; flex-wrap:wrap;
+      padding:12px; border-bottom:1px solid var(--stroke);
+      background: rgba(0,0,0,.12);
+    }
+    .tabbtn{
+      appearance:none; border:1px solid var(--stroke2);
+      background: var(--card2);
+      color: var(--muted);
+      padding:10px 12px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-weight:650;
+      font-size:13px;
+      transition: transform .06s ease, background .2s ease, color .2s ease;
+      user-select:none;
+    }
+    .tabbtn:hover{transform: translateY(-1px)}
+    .tabbtn.active{
+      background: rgba(96,165,250,.16);
+      color: var(--text);
+      border-color: rgba(96,165,250,.35);
+    }
+    .content{padding:16px}
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    .box{
+      background: var(--card2);
+      border:1px solid var(--stroke2);
+      border-radius: var(--radius2);
+      padding:12px;
+    }
+    .box h2{
+      margin:0 0 10px;
+      font-size:14px;
+      color: var(--text);
+      letter-spacing:.2px;
+    }
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 160px;
+      gap:10px;
+      align-items:center;
+      margin:9px 0;
+    }
+    label{font-size:13px; color: var(--muted)}
+    input[type="number"], input[type="text"], select{
+      width:100%;
+      padding:10px 10px;
+      border-radius: 12px;
+      border:1px solid var(--stroke2);
+      background:#0b1020;
+      color: var(--text);
+      outline:none;
+    }
+    input[type="number"]:focus, input[type="text"]:focus, select:focus{
+      border-color: rgba(96,165,250,.55);
+      box-shadow: 0 0 0 3px rgba(96,165,250,.12);
+    }
+    .muted{color:var(--muted); font-size:12px}
+    .actions{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .btn{
+      border:1px solid var(--stroke2);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight:750;
+    }
+    .btn.primary{
+      background: rgba(34,197,94,.14);
+      border-color: rgba(34,197,94,.35);
+    }
+    .btn.danger{
+      background: rgba(239,68,68,.12);
+      border-color: rgba(239,68,68,.30);
+    }
+    .btn:hover{filter: brightness(1.05)}
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap:10px;
+      margin-top:12px;
+    }
+    .kpi{
+      padding:12px;
+      border-radius:14px;
+      border:1px solid var(--stroke2);
+      background: radial-gradient(600px 280px at 30% 10%, rgba(96,165,250,.15), transparent 55%),
+                  var(--card2);
+      min-height:82px;
+    }
+    .kpi .name{color:var(--muted); font-size:12px}
+    .kpi .val{font-size:18px; font-weight:900; margin-top:6px}
+    .kpi .hint{color:var(--muted); font-size:11px; margin-top:6px}
+    .split{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:12px;
+      margin-top:12px;
+    }
+    canvas{
+      width:100%;
+      height:220px;
+      background: var(--card2);
+      border:1px solid var(--stroke2);
+      border-radius: 14px;
+    }
+    .list{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .person{
+      display:grid;
+      grid-template-columns: 1fr 170px 140px;
+      gap:10px;
+      align-items:center;
+      padding:10px;
+      border:1px solid var(--stroke2);
+      border-radius: 14px;
+      background: rgba(255,255,255,.03);
+    }
+    .person b{font-size:13px}
+    .badge{
+      display:inline-flex; align-items:center; gap:6px;
+      font-size:12px; color:var(--muted);
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--stroke2);
+      background: rgba(0,0,0,.10);
+    }
+    .footer{
+      margin-top:12px;
+      padding:12px;
+      border-top:1px solid var(--stroke);
+      background: rgba(0,0,0,.10);
+      color: var(--muted);
+      font-size:12px;
+    }
+    details summary{
+      cursor:pointer;
+      color: var(--text);
+      font-weight:800;
+      margin-bottom:8px;
+    }
+    .note{
+      font-size:12px; color: var(--muted);
+      margin-top:8px;
+    }
+    .ok{color: var(--good)}
+    .warn{color: var(--warn)}
+    .bad{color: var(--bad)}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;}
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      .split{grid-template-columns:1fr}
+      .kpis{grid-template-columns:1fr 1fr}
+      .person{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <h1>Wealth & Net Worth Comparator</h1>
+      <div class="subtitle">Single-file, GitHub Pages friendly. Runs entirely in your browser (no data sent anywhere).</div>
+    </div>
+    <div class="pillbar">
+      <span class="pill">🧮 Net worth wizard</span>
+      <span class="pill">📊 Population benchmarks (US SCF 2022)</span>
+      <span class="pill">🧍‍♂️ Famous people snapshots (editable)</span>
+      <span class="pill">🔒 Local-only</span>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="topnav" id="tabs">
+      <button class="tabbtn active" data-tab="t1">1) Setup</button>
+      <button class="tabbtn" data-tab="t2">2) Assets</button>
+      <button class="tabbtn" data-tab="t3">3) Debts</button>
+      <button class="tabbtn" data-tab="t4">4) Results</button>
+      <button class="tabbtn" data-tab="t5">5) Compare</button>
+      <button class="tabbtn" data-tab="t6">6) Sources</button>
+    </div>
+
+    <div class="content">
+      <!-- TAB 1 -->
+      <section id="t1">
+        <div class="grid">
+          <div class="box">
+            <h2>Profile</h2>
+            <div class="row">
+              <label>Country benchmark</label>
+              <select id="country">
+                <option value="US_SCF_2022">United States (SCF 2022)</option>
+                <option value="NONE">Other (no embedded percentiles yet)</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>Currency</label>
+              <select id="currency">
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>Household size (optional)</label>
+              <input id="hh" type="number" min="1" value="1" />
+            </div>
+            <div class="note">
+              Percentile comparisons are <b>only</b> calculated when you select a benchmark dataset.
+            </div>
+          </div>
+
+          <div class="box">
+            <h2>Privacy & storage</h2>
+            <div class="muted">
+              This app stores nothing on a server. By default, it also stores nothing in your browser.
+              You can optionally save your inputs to <span class="mono">localStorage</span> (your device only).
+            </div>
+            <div class="actions">
+              <button class="btn" id="saveLocal">Save to this device</button>
+              <button class="btn danger" id="clearLocal">Clear saved data</button>
+            </div>
+            <div class="note" id="localStatus"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="goAssets">Next: Assets →</button>
+        </div>
+      </section>
+
+      <!-- TAB 2 -->
+      <section id="t2" style="display:none">
+        <div class="grid">
+          <div class="box">
+            <h2>Cash & equivalents</h2>
+            <div class="row"><label>Cash / bank</label><input id="a_cash" type="number" min="0" value="0"></div>
+            <div class="row"><label>Money market / short-term</label><input id="a_mm" type="number" min="0" value="0"></div>
+          </div>
+
+          <div class="box">
+            <h2>Investments</h2>
+            <div class="row"><label>Stocks / ETFs</label><input id="a_stocks" type="number" min="0" value="0"></div>
+            <div class="row"><label>Retirement accounts</label><input id="a_retire" type="number" min="0" value="0"></div>
+            <div class="row"><label>Crypto (optional)</label><input id="a_crypto" type="number" min="0" value="0"></div>
+          </div>
+
+          <div class="box">
+            <h2>Property</h2>
+            <div class="row"><label>Primary home value</label><input id="a_home" type="number" min="0" value="0"></div>
+            <div class="row"><label>Other property value</label><input id="a_property" type="number" min="0" value="0"></div>
+          </div>
+
+          <div class="box">
+            <h2>Other assets</h2>
+            <div class="row"><label>Business equity (your share)</label><input id="a_business" type="number" min="0" value="0"></div>
+            <div class="row"><label>Vehicles / valuables</label><input id="a_vehicles" type="number" min="0" value="0"></div>
+            <div class="row"><label>Other assets</label><input id="a_other" type="number" min="0" value="0"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="backSetup">← Back</button>
+          <button class="btn primary" id="goDebts">Next: Debts →</button>
+        </div>
+      </section>
+
+      <!-- TAB 3 -->
+      <section id="t3" style="display:none">
+        <div class="grid">
+          <div class="box">
+            <h2>Secured debts</h2>
+            <div class="row"><label>Mortgage(s) outstanding</label><input id="d_mortgage" type="number" min="0" value="0"></div>
+            <div class="row"><label>Car loans</label><input id="d_car" type="number" min="0" value="0"></div>
+          </div>
+          <div class="box">
+            <h2>Unsecured debts</h2>
+            <div class="row"><label>Credit card balance</label><input id="d_cc" type="number" min="0" value="0"></div>
+            <div class="row"><label>Personal loans</label><input id="d_personal" type="number" min="0" value="0"></div>
+            <div class="row"><label>Student loans</label><input id="d_student" type="number" min="0" value="0"></div>
+            <div class="row"><label>Other debts</label><input id="d_other" type="number" min="0" value="0"></div>
+          </div>
+
+          <div class="box">
+            <h2>Optional: yearly cashflow (for ratios)</h2>
+            <div class="row"><label>Annual net income</label><input id="cf_income" type="number" min="0" value="0"></div>
+            <div class="row"><label>Annual savings (net)</label><input id="cf_save" type="number" min="0" value="0"></div>
+            <div class="note">Used for debt-to-income and “time to goal” estimates.</div>
+          </div>
+
+          <div class="box">
+            <h2>Quick sanity checks</h2>
+            <div class="muted" id="sanity"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="backAssets">← Back</button>
+          <button class="btn primary" id="goResults">Calculate →</button>
+        </div>
+      </section>
+
+      <!-- TAB 4 -->
+      <section id="t4" style="display:none">
+        <div class="kpis">
+          <div class="kpi">
+            <div class="name">Total assets</div>
+            <div class="val" id="k_assets">0</div>
+            <div class="hint">Everything you own (estimated)</div>
+          </div>
+          <div class="kpi">
+            <div class="name">Total liabilities</div>
+            <div class="val" id="k_debts">0</div>
+            <div class="hint">Everything you owe</div>
+          </div>
+          <div class="kpi">
+            <div class="name">Net worth</div>
+            <div class="val" id="k_net">0</div>
+            <div class="hint">Assets minus debts</div>
+          </div>
+          <div class="kpi">
+            <div class="name">Liquid net worth</div>
+            <div class="val" id="k_liquid">0</div>
+            <div class="hint">Cash-like + marketable minus short-term debt</div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="box">
+            <h2>Ratios & health indicators</h2>
+            <div class="muted" id="ratios"></div>
+            <div class="note">
+              These aren’t judgments, they’re dashboards. Cars don’t feel attacked by a fuel gauge. 🛠️
+            </div>
+          </div>
+
+          <div class="box">
+            <h2>Asset vs debt picture</h2>
+            <canvas id="barChart" width="900" height="420"></canvas>
+            <div class="note muted" id="chartNote"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="backDebts">← Back</button>
+          <button class="btn primary" id="goCompare">Next: Compare →</button>
+        </div>
+      </section>
+
+      <!-- TAB 5 -->
+      <section id="t5" style="display:none">
+        <div class="grid">
+          <div class="box">
+            <h2>Population comparison</h2>
+            <div id="popCompare" class="muted"></div>
+            <div class="note muted">
+              Embedded percentiles currently include <b>US SCF 2022</b> key thresholds (10th, median, 90th, 99th).  [oai_citation:2‡richmondfed.org](https://www.richmondfed.org/publications/research/economic_brief/2023/eb_23-39?utm_source=chatgpt.com)
+            </div>
+          </div>
+
+          <div class="box">
+            <h2>Famous people comparison (snapshot)</h2>
+            <div class="badge" id="famousMeta"></div>
+            <div class="list" id="famousList"></div>
+            <div class="actions">
+              <button class="btn" id="addFamous">Add person</button>
+              <button class="btn" id="resetFamous">Reset defaults</button>
+            </div>
+            <div class="note">
+              Famous net worth is a moving target. This tool keeps it honest by showing the <b>snapshot date</b>.  [oai_citation:3‡Forbes](https://www.forbes.com/real-time-billionaires/?utm_source=chatgpt.com)
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="backResults">← Back</button>
+          <button class="btn primary" id="goSources">Sources & methodology →</button>
+        </div>
+      </section>
+
+      <!-- TAB 6 -->
+      <section id="t6" style="display:none">
+        <div class="box">
+          <h2>Methodology (what’s “real data” here)</h2>
+          <div class="muted">
+            <ul>
+              <li><b>Net worth</b> = (assets) − (liabilities). Inputs are your estimates.</li>
+              <li><b>Population comparison</b> uses embedded benchmark thresholds from published sources.</li>
+              <li><b>Famous people</b> use a timestamped snapshot you can edit (no scraping).</li>
+            </ul>
+            <p class="muted">
+              If you want Italy/UK percentiles embedded too, the clean way is to add officially published percentile tables (ONS, WID, etc.) as a small JSON blob.
+            </p>
+          </div>
+        </div>
+
+        <div class="box" style="margin-top:12px">
+          <h2>Sources (links)</h2>
+          <div class="muted">
+            <p>
+              <b>US population thresholds (SCF 2022):</b><br>
+              Richmond Fed brief summarizing SCF 2022 distribution thresholds (10th≈$1, median≈$162,350, top10%≥$1,559,240, top1%≥$11,640,000).  [oai_citation:4‡richmondfed.org](https://www.richmondfed.org/publications/research/economic_brief/2023/eb_23-39?utm_source=chatgpt.com)
+            </p>
+            <p>
+              Federal Reserve SCF publication (Changes in US Family Finances, 2019→2022).  [oai_citation:5‡Riserva Federale](https://www.federalreserve.gov/publications/files/scf23.pdf?utm_source=chatgpt.com)
+            </p>
+            <p>
+              <b>Famous people snapshot reference:</b><br>
+              Forbes “Real-Time Billionaires” list and related reporting around Musk crossing ~$600B.  [oai_citation:6‡Forbes](https://www.forbes.com/real-time-billionaires/?utm_source=chatgpt.com)
+            </p>
+          </div>
+        </div>
+
+        <div class="box" style="margin-top:12px">
+          <h2>Export</h2>
+          <div class="muted">
+            You can export your results and the snapshot dataset as JSON (copy/paste).
+          </div>
+          <div class="actions">
+            <button class="btn" id="exportJson">Export JSON</button>
+            <button class="btn" id="copyJson">Copy JSON</button>
+          </div>
+          <textarea id="jsonOut" style="width:100%; margin-top:10px; min-height:170px; padding:10px; border-radius:12px; border:1px solid var(--stroke2); background:#0b1020; color:var(--text)"></textarea>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="backCompare">← Back</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">
+      Tip: Put this file in a repo root as <span class="mono">index.html</span>, then enable GitHub Pages (Settings → Pages → Deploy from branch).
+    </div>
+  </div>
+</div>
+
+<script>
+/* ----------------------------
+   Embedded benchmark datasets
+   ---------------------------- */
+
+/**
+ * US SCF 2022 key thresholds (nominal USD, 2022 dollars as reported in summary sources).
+ * We only embed points that are explicitly published in an accessible summary.
+ * Source summary values: Richmond Fed Economic Brief (SCF 2022 distribution table summary).  [oai_citation:7‡richmondfed.org](https://www.richmondfed.org/publications/research/economic_brief/2023/eb_23-39?utm_source=chatgpt.com)
+ */
+const BENCHMARKS = {
+  "US_SCF_2022": {
+    id: "US_SCF_2022",
+    name: "United States",
+    year: 2022,
+    currency: "USD",
+    points: [
+      {p:10, nw:1},
+      {p:50, nw:162350},
+      {p:90, nw:1559240},
+      {p:99, nw:11640000},
+    ],
+    sourceLabel: "Survey of Consumer Finances (SCF) 2022 summary thresholds",
+    sourceUrl: "https://www.richmondfed.org/publications/research/economic_brief/2023/eb_23-39"
+  }
+};
+
+/* --------------------------------
+   Embedded famous people snapshots
+   -------------------------------- */
+
+function defaultFamous() {
+  // Snapshot reference: Forbes Real-Time Billionaires list; value is a snapshot and can change.  [oai_citation:8‡Forbes](https://www.forbes.com/real-time-billionaires/?utm_source=chatgpt.com)
+  return {
+    capturedAt: new Date().toISOString().slice(0,10),
+    sourceLabel: "Forbes Real-Time Billionaires (snapshot)",
+    sourceUrl: "https://www.forbes.com/real-time-billionaires/",
+    people: [
+      { key:"elon_musk", name:"Elon Musk", netWorth: 677000000000, currency:"USD", note:"Snapshot value; update anytime." }
+    ]
+  };
+}
+
+let famous = defaultFamous();
+
+/* ----------------------------
+   Utilities
+   ---------------------------- */
+const $ = (id) => document.getElementById(id);
+
+function sym(cur){
+  return cur === "EUR" ? "€" : cur === "GBP" ? "£" : "$";
+}
+
+function fmt(n, cur){
+  const s = sym(cur);
+  if (!isFinite(n)) return "—";
+  const abs = Math.abs(n);
+  let out;
+  if (abs >= 1e12) out = (n/1e12).toFixed(2) + "T";
+  else if (abs >= 1e9) out = (n/1e9).toFixed(2) + "B";
+  else if (abs >= 1e6) out = (n/1e6).toFixed(2) + "M";
+  else out = Math.round(n).toLocaleString();
+  return s + out;
+}
+
+function num(id){ return Number($(id).value || 0); }
+
+function clamp(x,a,b){ return Math.max(a, Math.min(b,x)); }
+
+function lerp(a,b,t){ return a + (b-a)*t; }
+
+/**
+ * Estimate percentile using piecewise linear interpolation between known points.
+ * Returns {label, pApprox} or null if no benchmark.
+ */
+function percentileEstimate(nw, bench){
+  if (!bench) return null;
+  const pts = bench.points.slice().sort((a,b)=>a.p-b.p);
+
+  // Below lowest point
+  if (nw <= pts[0].nw){
+    return { pApprox: pts[0].p, label: `≤ ${pts[0].p}th percentile (below or near the floor)` };
+  }
+  // Above highest point
+  if (nw >= pts[pts.length-1].nw){
+    return { pApprox: pts[pts.length-1].p, label: `≥ ${pts[pts.length-1].p}th percentile (top tail)` };
+  }
+
+  // Find bracket
+  for (let i=0;i<pts.length-1;i++){
+    const a = pts[i], b = pts[i+1];
+    if (nw >= a.nw && nw <= b.nw){
+      const t = (nw - a.nw) / (b.nw - a.nw || 1);
+      const p = lerp(a.p, b.p, t);
+      const lo = Math.floor(p);
+      const hi = Math.ceil(p);
+      return { pApprox: p, label: `~${lo}th–${hi}th percentile (interpolated)` };
+    }
+  }
+  return null;
+}
+
+/* ----------------------------
+   Core calculations
+   ---------------------------- */
+function calc(){
+  const cur = $("currency").value;
+
+  const assets = {
+    cash: num("a_cash"),
+    mm: num("a_mm"),
+    stocks: num("a_stocks"),
+    retire: num("a_retire"),
+    crypto: num("a_crypto"),
+    home: num("a_home"),
+    property: num("a_property"),
+    business: num("a_business"),
+    vehicles: num("a_vehicles"),
+    other: num("a_other"),
+  };
+
+  const debts = {
+    mortgage: num("d_mortgage"),
+    car: num("d_car"),
+    cc: num("d_cc"),
+    personal: num("d_personal"),
+    student: num("d_student"),
+    other: num("d_other"),
+  };
+
+  const income = num("cf_income");
+  const save = num("cf_save");
+
+  const totalAssets = Object.values(assets).reduce((a,b)=>a+b,0);
+  const totalDebts  = Object.values(debts).reduce((a,b)=>a+b,0);
+  const netWorth = totalAssets - totalDebts;
+
+  // Liquid: cash-like + marketable (cash + mm + stocks + crypto) minus short-term debts (cc + personal + other)
+  const liquidAssets = assets.cash + assets.mm + assets.stocks + assets.crypto;
+  const shortDebt = debts.cc + debts.personal + debts.other;
+  const liquidNetWorth = liquidAssets - shortDebt;
+
+  // Ratios
+  const debtToAsset = totalAssets > 0 ? (totalDebts/totalAssets) : NaN;
+  const debtToIncome = income > 0 ? (totalDebts/income) : NaN;
+  const savingsRate = income > 0 ? (save/income) : NaN;
+
+  return {
+    currency: cur,
+    inputs: { assets, debts, income, save },
+    totals: { totalAssets, totalDebts, netWorth, liquidNetWorth, liquidAssets, shortDebt },
+    ratios: { debtToAsset, debtToIncome, savingsRate }
+  };
+}
+
+/* ----------------------------
+   Drawing (simple bar chart)
+   ---------------------------- */
+function drawBars(net){
+  const c = $("barChart");
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+
+  // Clear
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  ctx.fillStyle = "#0f1422";
+  ctx.fillRect(0,0,W,H);
+
+  // Bars
+  const pad = 48;
+  const barW = 170;
+  const gap = 70;
+  const baseY = H - 70;
+
+  const vals = [
+    {name:"Assets", v: Math.max(0, net.totals.totalAssets)},
+    {name:"Debts", v: Math.max(0, net.totals.totalDebts)},
+    {name:"Net",   v: net.totals.netWorth},
+    {name:"Liquid",v: net.totals.liquidNetWorth},
+  ];
+
+  // Choose scale based on max abs
+  const maxAbs = Math.max(...vals.map(x=>Math.abs(x.v)), 1);
+  const scale = (H - 140) / maxAbs;
+
+  // Axes line
+  ctx.strokeStyle = "rgba(255,255,255,.12)";
+  ctx.beginPath();
+  ctx.moveTo(pad, baseY);
+  ctx.lineTo(W-pad, baseY);
+  ctx.stroke();
+
+  ctx.font = "16px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial";
+  ctx.fillStyle = "rgba(233,238,252,.9)";
+
+  vals.forEach((b, i)=>{
+    const x = pad + i*(barW+gap);
+    const h = b.v * scale;
+    const y = baseY - h;
+
+    // Bar (color-less rule: we keep to neutral + alpha and outline)
+    ctx.fillStyle = "rgba(96,165,250,.22)";
+    if (b.v < 0) ctx.fillStyle = "rgba(239,68,68,.18)";
+
+    ctx.fillRect(x, y, barW, h);
+
+    ctx.strokeStyle = "rgba(255,255,255,.12)";
+    ctx.strokeRect(x, y, barW, h);
+
+    // Labels
+    ctx.fillStyle = "rgba(233,238,252,.9)";
+    ctx.fillText(b.name, x, H-28);
+    ctx.font = "14px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial";
+    ctx.fillStyle = "rgba(167,179,214,.95)";
+    ctx.fillText(fmt(b.v, net.currency), x, H-8);
+    ctx.font = "16px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial";
+  });
+
+  $("chartNote").textContent = `Scale auto-fits your numbers. Negative bars indicate negative values (e.g., liquid net worth below 0).`;
+}
+
+/* ----------------------------
+   UI: tabs
+   ---------------------------- */
+function showTab(id){
+  ["t1","t2","t3","t4","t5","t6"].forEach(t=>{
+    $(t).style.display = (t===id) ? "" : "none";
+  });
+  [...document.querySelectorAll(".tabbtn")].forEach(b=>{
+    b.classList.toggle("active", b.dataset.tab === id);
+  });
+}
+
+$("tabs").addEventListener("click", (e)=>{
+  const btn = e.target.closest(".tabbtn");
+  if (!btn) return;
+  showTab(btn.dataset.tab);
+});
+
+/* ----------------------------
+   Famous list UI
+   ---------------------------- */
+function renderFamous(net){
+  $("famousMeta").innerHTML = `Snapshot: <b>${famous.capturedAt}</b> · <span class="muted">${famous.sourceLabel}</span>`;
+  const list = $("famousList");
+  list.innerHTML = "";
+
+  famous.people.forEach((p, idx)=>{
+    const div = document.createElement("div");
+    div.className = "person";
+
+    const ratio = (p.currency === net.currency && p.netWorth > 0) ? (net.totals.netWorth / p.netWorth) : null;
+    const pct = ratio !== null ? (ratio*100) : null;
+
+    div.innerHTML = `
+      <div>
+        <b>${p.name}</b><br>
+        <span class="muted">Net worth snapshot:</span> <span class="mono">${fmt(p.netWorth, p.currency)}</span>
+        ${p.note ? `<div class="muted" style="margin-top:6px">${p.note}</div>` : ``}
+      </div>
+      <div>
+        <span class="badge">You are: <b style="color:var(--text)">${pct===null ? "—" : pct.toFixed(10) + "%"}</b></span>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap">
+        <button class="btn" data-edit="${idx}">Edit</button>
+        <button class="btn danger" data-del="${idx}">Remove</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+
+  list.onclick = (e)=>{
+    const ed = e.target.getAttribute("data-edit");
+    const del = e.target.getAttribute("data-del");
+    if (ed !== null){
+      editFamous(Number(ed));
+    } else if (del !== null){
+      famous.people.splice(Number(del),1);
+      computeAndRender();
+    }
+  };
+}
+
+function editFamous(i){
+  const p = famous.people[i];
+  const name = prompt("Name:", p.name);
+  if (name === null) return;
+  const cur = prompt("Currency (USD/EUR/GBP):", p.currency);
+  if (cur === null) return;
+  const nw = prompt("Net worth number (no commas):", String(p.netWorth));
+  if (nw === null) return;
+  const note = prompt("Note (optional):", p.note || "");
+  p.name = name.trim() || p.name;
+  p.currency = (cur.trim().toUpperCase() || p.currency);
+  p.netWorth = Number(nw);
+  p.note = note || "";
+  famous.capturedAt = new Date().toISOString().slice(0,10);
+  computeAndRender();
+}
+
+/* ----------------------------
+   Results rendering
+   ---------------------------- */
+function computeAndRender(){
+  const net = calc();
+  const cur = net.currency;
+
+  // Sanity hints
+  const sanity = [];
+  if (net.totals.totalAssets === 0 && net.totals.totalDebts === 0){
+    sanity.push("Add at least one asset or debt to get meaningful results.");
+  }
+  if (net.inputs.assets.home > 0 && net.inputs.debts.mortgage === 0){
+    sanity.push("You entered a home value but no mortgage. That can be correct, but double-check.");
+  }
+  if (net.inputs.debts.cc > 0 && net.inputs.assets.cash === 0){
+    sanity.push("Credit card debt with zero cash can happen. Just make sure it’s not missing data.");
+  }
+  $("sanity").innerHTML = sanity.length
+    ? sanity.map(x=>`• ${x}`).join("<br>")
+    : `<span class="ok">Looks consistent.</span>`;
+
+  // KPIs
+  $("k_assets").textContent = fmt(net.totals.totalAssets, cur);
+  $("k_debts").textContent  = fmt(net.totals.totalDebts, cur);
+  $("k_net").textContent    = fmt(net.totals.netWorth, cur);
+  $("k_liquid").textContent = fmt(net.totals.liquidNetWorth, cur);
+
+  // Ratios
+  const r = net.ratios;
+  const ratioLines = [];
+  ratioLines.push(`• Debt-to-asset: <b>${isFinite(r.debtToAsset) ? (r.debtToAsset*100).toFixed(1)+"%" : "—"}</b>`);
+  ratioLines.push(`• Debt-to-income: <b>${isFinite(r.debtToIncome) ? (r.debtToIncome).toFixed(2)+"×" : "—"}</b>`);
+  ratioLines.push(`• Savings rate: <b>${isFinite(r.savingsRate) ? (r.savingsRate*100).toFixed(1)+"%" : "—"}</b>`);
+  ratioLines.push(`• Liquid coverage: <b>${fmt(net.totals.liquidAssets, cur)}</b> liquid assets vs <b>${fmt(net.totals.shortDebt, cur)}</b> short-term debt`);
+  $("ratios").innerHTML = ratioLines.join("<br>");
+
+  drawBars(net);
+
+  // Population comparison
+  const benchId = $("country").value;
+  const bench = BENCHMARKS[benchId] || null;
+
+  if (!bench){
+    $("popCompare").innerHTML = `
+      <div class="warn">No embedded percentiles for this selection.</div>
+      <div class="muted" style="margin-top:8px">
+        Choose <b>United States (SCF 2022)</b> in Setup to enable percentile estimation.
+      </div>
+    `;
+  } else {
+    // If currency mismatch, warn
+    if (bench.currency !== cur){
+      $("popCompare").innerHTML = `
+        <div class="warn">
+          Benchmark is in <b>${bench.currency}</b>, but your currency is <b>${cur}</b>.
+          For a correct percentile, switch currency to ${bench.currency} (or add an FX converter).
+        </div>
+      `;
+    } else {
+      const est = percentileEstimate(net.totals.netWorth, bench);
+      const pts = bench.points.map(x=>`<span class="mono">${x.p}th: ${fmt(x.nw, cur)}</span>`).join(" · ");
+      $("popCompare").innerHTML = `
+        <div>
+          Estimated position in <b>${bench.name}</b> (${bench.year}): <b>${est ? est.label : "—"}</b>
+        </div>
+        <div class="muted" style="margin-top:10px">
+          Thresholds used: ${pts}
+        </div>
+        <div class="note">
+          This is an interpolation between published points. More points = tighter estimate.
+        </div>
+      `;
+    }
+  }
+
+  // Famous comparison
+  renderFamous(net);
+
+  // Export area (sources tab)
+  const exportObj = buildExportObject(net);
+  $("jsonOut").value = JSON.stringify(exportObj, null, 2);
+
+  return net;
+}
+
+function buildExportObject(net){
+  return {
+    generatedAt: new Date().toISOString(),
+    profile: {
+      benchmark: $("country").value,
+      currency: $("currency").value,
+      householdSize: Number($("hh").value || 1)
+    },
+    inputs: net.inputs,
+    totals: net.totals,
+    ratios: net.ratios,
+    benchmarkDataset: BENCHMARKS[$("country").value] || null,
+    famousSnapshot: famous
+  };
+}
+
+/* ----------------------------
+   Local save / load
+   ---------------------------- */
+const LS_KEY = "wealth_app_singlefile_v1";
+
+function saveToLocal(){
+  const net = calc();
+  const payload = {
+    savedAt: new Date().toISOString(),
+    country: $("country").value,
+    currency: $("currency").value,
+    hh: $("hh").value,
+    fields: [
+      "a_cash","a_mm","a_stocks","a_retire","a_crypto","a_home","a_property","a_business","a_vehicles","a_other",
+      "d_mortgage","d_car","d_cc","d_personal","d_student","d_other","cf_income","cf_save"
+    ].reduce((o,id)=> (o[id] = $(id).value, o), {}),
+    famous
+  };
+  localStorage.setItem(LS_KEY, JSON.stringify(payload));
+  $("localStatus").innerHTML = `<span class="ok">Saved locally</span> · ${payload.savedAt}`;
+  computeAndRender();
+}
+
+function loadFromLocal(){
+  const raw = localStorage.getItem(LS_KEY);
+  if (!raw){
+    $("localStatus").innerHTML = `<span class="muted">No saved data found.</span>`;
+    return;
+  }
+  try{
+    const data = JSON.parse(raw);
+    $("country").value = data.country || "US_SCF_2022";
+    $("currency").value = data.currency || "USD";
+    $("hh").value = data.hh || "1";
+    if (data.fields){
+      Object.keys(data.fields).forEach(id=>{
+        if ($(id)) $(id).value = data.fields[id];
+      });
+    }
+    if (data.famous) famous = data.famous;
+    $("localStatus").innerHTML = `<span class="ok">Loaded saved data</span> · ${data.savedAt}`;
+  }catch(e){
+    $("localStatus").innerHTML = `<span class="bad">Could not load saved data.</span>`;
+  }
+}
+
+function clearLocal(){
+  localStorage.removeItem(LS_KEY);
+  $("localStatus").innerHTML = `<span class="warn">Cleared saved data.</span>`;
+}
+
+/* ----------------------------
+   Wiring buttons
+   ---------------------------- */
+function bind(){
+  // Nav
+  $("goAssets").onclick = ()=> showTab("t2");
+  $("backSetup").onclick = ()=> showTab("t1");
+  $("goDebts").onclick = ()=> showTab("t3");
+  $("backAssets").onclick = ()=> showTab("t2");
+  $("goResults").onclick = ()=>{
+    computeAndRender();
+    showTab("t4");
+  };
+  $("backDebts").onclick = ()=> showTab("t3");
+  $("goCompare").onclick = ()=>{
+    computeAndRender();
+    showTab("t5");
+  };
+  $("backResults").onclick = ()=> showTab("t4");
+  $("goSources").onclick = ()=>{
+    computeAndRender();
+    showTab("t6");
+  };
+  $("backCompare").onclick = ()=> showTab("t5");
+
+  // Local storage
+  $("saveLocal").onclick = saveToLocal;
+  $("clearLocal").onclick = clearLocal;
+
+  // Famous
+  $("addFamous").onclick = ()=>{
+    const name = prompt("Name:", "Jeff Bezos");
+    if (name === null) return;
+    const currency = prompt("Currency (USD/EUR/GBP):", "USD");
+    if (currency === null) return;
+    const netWorth = prompt("Net worth number (no commas):", "100000000000");
+    if (netWorth === null) return;
+    famous.people.push({
+      key: "custom_" + Math.random().toString(16).slice(2),
+      name: name.trim() || "Unknown",
+      currency: currency.trim().toUpperCase() || "USD",
+      netWorth: Number(netWorth),
+      note: "Custom entry."
+    });
+    famous.capturedAt = new Date().toISOString().slice(0,10);
+    computeAndRender();
+  };
+
+  $("resetFamous").onclick = ()=>{
+    famous = defaultFamous();
+    computeAndRender();
+  };
+
+  // Export
+  $("exportJson").onclick = ()=> {
+    const net = computeAndRender();
+    $("jsonOut").value = JSON.stringify(buildExportObject(net), null, 2);
+  };
+  $("copyJson").onclick = async ()=>{
+    try{
+      await navigator.clipboard.writeText($("jsonOut").value);
+      alert("Copied JSON to clipboard.");
+    }catch(e){
+      alert("Could not copy automatically. Select the text and copy manually.");
+    }
+  };
+
+  // Auto-recalc for sanity tab
+  [
+    "a_cash","a_mm","a_stocks","a_retire","a_crypto","a_home","a_property","a_business","a_vehicles","a_other",
+    "d_mortgage","d_car","d_cc","d_personal","d_student","d_other","cf_income","cf_save",
+    "country","currency","hh"
+  ].forEach(id=>{
+    $(id).addEventListener("input", ()=> computeAndRender());
+    $(id).addEventListener("change", ()=> computeAndRender());
+  });
+}
+
+/* ----------------------------
+   Init
+   ---------------------------- */
+loadFromLocal();
+bind();
+computeAndRender();
+</script>
+</body>
+</html>
